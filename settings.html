@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings | TaskHub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .settings-container { padding: 40px 10%; max-width: 900px; }
+        .settings-card { background: white; border-radius: 24px; padding: 32px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); }
+        .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid #F3F4F6; }
+        .setting-row:last-child { border-bottom: none; }
+        .toggle { width: 44px; height: 24px; background: #D1D5DB; border-radius: 50px; position: relative; cursor: pointer; }
+        .toggle::after { content: ''; position: absolute; width: 18px; height: 18px; background: white; border-radius: 50%; top: 3px; left: 3px; transition: 0.2s; }
+        .toggle.active { background: #4F46E5; }
+        .toggle.active::after { left: 23px; }
+    </style>
+</head>
+<body>
+    <div class="marketplace-app">
+        <aside class="nav-sidebar">
+            <div class="logo-section">
+                <div class="logo-icon"><i class="ph ph-target"></i></div>
+                <div class="logo-text">TaskHub</div>
+            </div>
+            <nav class="main-nav">
+                <a href="index.html" class="nav-item"><i class="ph ph-house"></i> <span>Home</span></a>
+                <a href="my-gigs.html" class="nav-item"><i class="ph ph-briefcase"></i> <span>My Gigs</span></a>
+                <a href="settings.html" class="nav-item active"><i class="ph ph-gear"></i> <span>Settings</span></a>
+            </nav>
+        </aside>
+
+        <main class="left-section">
+            <div class="settings-container">
+                <h1 style="font-size: 32px; font-weight: 800; margin-bottom: 32px;">Settings</h1>
+                
+                <div class="settings-card">
+                    <h3 style="margin-bottom: 24px;">Notifications</h3>
+                    <div class="setting-row">
+                        <div>
+                            <div style="font-weight: 700;">Email Alerts</div>
+                            <div style="font-size: 14px; color: var(--text-muted);">Get notified about new gigs in your area</div>
+                        </div>
+                        <div class="toggle active"></div>
+                    </div>
+                    <div class="setting-row">
+                        <div>
+                            <div style="font-weight: 700;">Real-time Map Tracking</div>
+                            <div style="font-size: 14px; color: var(--text-muted);">Allow tracking for better hyperlocal matching</div>
+                        </div>
+                        <div class="toggle"></div>
+                    </div>
+                </div>
+
+                <div class="settings-card" style="margin-top: 32px; border-color: #FEE2E2;">
+                    <h3 style="color: #B91C1C;">Danger Zone</h3>
+                    <div class="setting-row">
+                        <div>
+                            <div style="font-weight: 700;">Delete Account</div>
+                            <div style="font-size: 14px; color: var(--text-muted);">Permanently remove all your data</div>
+                        </div>
+                        <button style="padding: 10px 20px; background: #FEE2E2; color: #B91C1C; border: none; border-radius: 12px; font-weight: 700; cursor: pointer;">Delete</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

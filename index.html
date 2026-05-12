@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskHub | Hyperlocal Gig Platform</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Leaflet Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="notifications.css">
+</head>
+<body>
+    <div class="marketplace-app">
+        <!-- NAVIGATION SIDEBAR -->
+        <aside class="nav-sidebar">
+            <div class="logo-section">
+                <div class="logo-icon"><i class="ph ph-target"></i></div>
+                <div class="logo-text">TaskHub</div>
+            </div>
+
+            <nav class="main-nav">
+                <a href="index.html" class="nav-item active"><i class="ph-fill ph-house"></i> <span>Home</span></a>
+                <a href="index.html" class="nav-item"><i class="ph ph-compass"></i> <span>Explore</span></a>
+                <a href="chat.html" class="nav-item"><i class="ph ph-chat-circle-dots"></i> <span>Messages</span></a>
+                <a href="my-gigs.html" class="nav-item"><i class="ph ph-briefcase"></i> <span>My Gigs</span></a>
+                <a href="#" class="nav-item"><i class="ph ph-bell"></i> <span>Notifications</span></a>
+                <a href="settings.html" class="nav-item"><i class="ph ph-gear"></i> <span>Settings</span></a>
+            </nav>
+
+            <div style="margin-top: auto;">
+                <a href="my-account.html" style="text-decoration:none; padding: 14px; border-radius: 14px; border: 1px solid #E5E7EB; background: #FAFAFA; display: flex; align-items: center; gap: 12px; margin-bottom: 12px; transition: 0.2s; cursor: pointer;" onmouseover="this.style.background='#EEF2FF'; this.style.borderColor='#4F46E5'" onmouseout="this.style.background='#FAFAFA'; this.style.borderColor='#E5E7EB'">
+                    <img id="sidebar-avatar" src="https://ui-avatars.com/api/?name=U&background=4F46E5&color=fff&size=40" style="width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;" alt="User">
+                    <div style="min-width: 0; flex:1">
+                        <div id="sidebar-name" style="font-size: 13px; font-weight: 700; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">My Account</div>
+                        <div id="sidebar-email" style="font-size: 11px; color: #6B7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">user@taskhub.in</div>
+                    </div>
+                    <i class="ph ph-caret-right" style="color:#9CA3AF; font-size:14px; flex-shrink:0;"></i>
+                </a>
+                <button id="logout-btn" onclick="handleLogout()" style="
+                    width: 100%; padding: 12px 16px; border-radius: 12px;
+                    border: 1.5px solid #FEE2E2; background: #FFF5F5; color: #DC2626;
+                    font-weight: 700; font-size: 13px; cursor: pointer;
+                    display: flex; align-items: center; justify-content: center; gap: 8px;
+                    transition: all 0.2s ease; font-family: inherit;"
+                onmouseover="this.style.background='#FEE2E2';this.style.borderColor='#DC2626';this.style.transform='translateY(-1px)'"
+                onmouseout="this.style.background='#FFF5F5';this.style.borderColor='#FEE2E2';this.style.transform='translateY(0)'">
+                    <i class="ph ph-sign-out" style="font-size: 16px;"></i> Sign Out
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN FEED -->
+        <main class="left-section">
+            <header class="glass-header">
+                <div class="search-area">
+                    <div class="location-picker">
+                        <button id="use-current-loc" title="Use Current Location"><i class="ph ph-gps"></i></button>
+                        <div class="divider"></div>
+                        <i class="ph ph-magnifying-glass"></i>
+                    </div>
+                    <input type="text" id="location-search" placeholder="Search jobs by location...">
+                    <div id="location-loader" class="loader-dots" style="display:none;">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <div class="header-icon-btn"><i class="ph ph-bell"></i><span class="badge"></span></div>
+                    <div class="header-icon-btn" onclick="location.href='chat.html'"><i class="ph ph-chat-circle-dots"></i></div>
+                    <div class="ai-trigger impressive" id="ai-assistant-btn" title="AI Assistant">
+                        <i class="ph-duotone ph-sparkle"></i>
+                    </div>
+
+                    <!-- Separator -->
+                    <div style="width: 1px; height: 28px; background: #E5E7EB; margin: 0 4px;"></div>
+
+                    <!-- Log In Button -->
+                    <a href="login.html" class="auth-header-btn-outline">
+                        <i class="ph ph-sign-in"></i>
+                        <span>Log In</span>
+                    </a>
+
+                    <!-- Sign Up Button -->
+                    <a href="signup.html" class="auth-header-btn-fill">
+                        <i class="ph ph-user-plus"></i>
+                        <span>Join Free</span>
+                    </a>
+                </div>
+
+                <style>
+                    .auth-header-btn-outline {
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 6px;
+                        padding: 9px 18px;
+                        border-radius: 8px;
+                        border: 1.5px solid #CBD5E1;
+                        color: #374151;
+                        font-weight: 600;
+                        font-size: 13.5px;
+                        text-decoration: none;
+                        background: white;
+                        transition: all 0.2s ease;
+                        letter-spacing: 0.01em;
+                        box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+                    }
+                    .auth-header-btn-outline i { font-size: 15px; color: #4F46E5; }
+                    .auth-header-btn-outline:hover {
+                        border-color: #4F46E5;
+                        color: #4F46E5;
+                        background: #F5F3FF;
+                        box-shadow: 0 2px 8px rgba(79,70,229,0.12);
+                        transform: translateY(-1px);
+                    }
+
+                    .auth-header-btn-fill {
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 6px;
+                        padding: 9px 20px;
+                        border-radius: 8px;
+                        background: linear-gradient(135deg, #4F46E5 0%, #6D28D9 100%);
+                        color: white;
+                        font-weight: 700;
+                        font-size: 13.5px;
+                        text-decoration: none;
+                        transition: all 0.2s ease;
+                        letter-spacing: 0.01em;
+                        box-shadow: 0 2px 10px rgba(79,70,229,0.35);
+                        position: relative;
+                        overflow: hidden;
+                    }
+                    .auth-header-btn-fill i { font-size: 15px; }
+                    .auth-header-btn-fill::before {
+                        content: '';
+                        position: absolute;
+                        inset: 0;
+                        background: linear-gradient(135deg, rgba(255,255,255,0.12), transparent);
+                        pointer-events: none;
+                    }
+                    .auth-header-btn-fill:hover {
+                        box-shadow: 0 4px 16px rgba(79,70,229,0.45);
+                        transform: translateY(-1px);
+                        background: linear-gradient(135deg, #4338CA 0%, #5B21B6 100%);
+                    }
+                </style>
+            </header>
+
+            <div class="content-feed">
+                <!-- Startup Banner -->
+                <section class="hero-card">
+                    <h1>Gigs Near You</h1>
+                    <p>Connecting verified experts with local opportunities in real-time.</p>
+                    <button style="padding: 12px 24px; background: white; color: #4F46E5; border: none; border-radius: 50px; font-weight: 800; cursor: pointer;">Find Local Gigs</button>
+                </section>
+
+                <!-- Categories Bar -->
+                <div class="categories-bar" id="categories-container">
+                    <button class="cat-pill active" data-category="All">All Gigs</button>
+                    <button class="cat-pill" data-category="Cleaning">Cleaning</button>
+                    <button class="cat-pill" data-category="Tech">Tech Support</button>
+                    <button class="cat-pill" data-category="Delivery">Delivery</button>
+                    <button class="cat-pill" data-category="Repair">Repairs</button>
+                    <button class="cat-pill" data-category="Tutor">Tutoring</button>
+                </div>
+
+                <!-- Dynamic Jobs Grid -->
+                <!-- Advanced Filters -->
+                <!-- Advanced Filters -->
+                <div class="advanced-filters">
+                    <div class="filter-group">
+                        <label>Distance</label>
+                        <input type="range" min="1" max="50" value="10" id="distance-filter">
+                        <span id="distance-value">10km</span>
+                    </div>
+                    <div class="filter-group">
+                        <label>Budget</label>
+                        <input type="range" min="100" max="10000" step="100" value="5000" id="budget-filter">
+                        <span id="budget-value">₹5000+</span>
+                    </div>
+                    <div class="filter-group">
+                        <label>Time</label>
+                        <select id="time-filter">
+                            <option value="any">Any Time</option>
+                            <option value="today">Today</option>
+                            <option value="week">This Week</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="gigs-container" class="feed-layout">
+                    <!-- LinkedIn/Reddit style cards injected here -->
+                </div>
+
+                <!-- Infinite Scroll Trigger -->
+                <div id="infinite-scroll-trigger" style="height: 50px; text-align: center; color: #9CA3AF; padding-top: 20px;">
+                    <i class="ph ph-spinner ph-spin" style="font-size: 24px;"></i>
+                </div>
+            </div>
+        </main>
+
+        <!-- RIGHT PANEL -->
+        <aside class="right-section">
+            <div class="map-widget" id="small-map-container">
+                <div class="map-chip attractive" id="selected-location-name">
+                    <i class="ph-fill ph-navigation-arrow"></i> Mumbai, India
+                </div>
+                <div id="small-map" style="width: 100%; height: 100%;"></div>
+            </div>
+
+            <div class="startup-actions side-by-side">
+                <button class="startup-btn primary" id="add-job-btn">
+                    <i class="ph-fill ph-plus-circle"></i> <span>Add Gig</span>
+                </button>
+                <button class="startup-btn secondary" id="receive-gig-btn">
+                    <i class="ph-fill ph-handshake"></i> <span>Receive</span>
+                </button>
+            </div>
+
+            <div class="trust-stats">
+                <h4>Trust & Performance</h4>
+                <div class="stat-row">
+                    <span>Verified Rating</span>
+                    <span class="stat-val">4.9 ★</span>
+                </div>
+                <div class="stat-row">
+                    <span>Completion Rate</span>
+                    <span class="stat-val">98%</span>
+                </div>
+                <div class="stat-row">
+                    <span>Trust Score</span>
+                    <span class="stat-val" style="color: #10B981;">Excellent</span>
+                </div>
+                <div style="margin-top: 20px; padding: 12px; border: 1px dashed #D1D5DB; border-radius: 12px; font-size: 11px; color: #6B7280; display: flex; align-items: center; gap: 8px;">
+                    <i class="ph ph-shield-check" style="font-size: 18px; color: #10B981;"></i>
+                    Identity Verified via Aadhaar / PAN
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Location Modal -->
+    <div class="modal-overlay" id="location-modal" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Set Location</h2>
+                <button class="close-modal"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-body">
+                <button class="startup-btn primary" id="use-current-location" style="width: 100%; margin-bottom: 20px;">
+                    <i class="ph ph-gps"></i> Use Current Location
+                </button>
+                <div class="input-row">
+                    <input type="text" id="manual-location-input" placeholder="Enter city or area name..." style="flex: 1; padding: 14px; border: 1px solid #E5E7EB; border-radius: 12px; outline: none;">
+                    <button id="set-manual-location" style="padding: 0 20px; background: #4F46E5; color: white; border: none; border-radius: 12px; font-weight: 700; cursor: pointer;">Set</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Panel -->
+    <div class="notification-panel" id="notification-panel">
+        <div class="notif-header">
+            <h3>Notifications</h3>
+            <span onclick="clearNotifications()" style="font-size: 12px; color: var(--primary); cursor: pointer;">Clear All</span>
+        </div>
+        <div class="notif-list" id="notif-list">
+            <div class="notif-empty">No new notifications</div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="script.js"></script>
+
+    <script>
+        (function initSidebar() {
+            var name = localStorage.getItem('th_name') || 'My Account';
+            var email = localStorage.getItem('th_email') || 'user@taskhub.in';
+            var nameEl = document.getElementById('sidebar-name');
+            var emailEl = document.getElementById('sidebar-email');
+            var avatarEl = document.getElementById('sidebar-avatar');
+            if (nameEl) nameEl.textContent = name;
+            if (emailEl) emailEl.textContent = email;
+            if (avatarEl) avatarEl.src = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(name) + '&background=4F46E5&color=fff&size=40';
+        })();
+        function handleLogout() {
+            if (!confirm('Are you sure you want to sign out?')) return;
+            ['th_name','th_email','th_logged_in','th_skills','th_location'].forEach(function(k){ localStorage.removeItem(k); });
+            location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

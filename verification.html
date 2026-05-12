@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Identity | TaskHub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background: #F9FAFB;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .page-header {
+            background: white;
+            border-bottom: 1px solid #E5E7EB;
+            padding: 16px 40px;
+            display: flex; align-items: center; justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+        .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; color: #4F46E5; }
+        .logo-icon { width: 36px; height: 36px; background: #4F46E5; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 18px; }
+
+        .step-indicator { display: flex; align-items: center; gap: 8px; }
+        .step { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #9CA3AF; }
+        .step.active { color: #4F46E5; }
+        .step.done { color: #10B981; }
+        .step-num { width: 24px; height: 24px; border-radius: 50%; background: #E5E7EB; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; }
+        .step.active .step-num { background: #4F46E5; color: white; }
+        .step.done .step-num { background: #10B981; color: white; }
+        .step-sep { width: 32px; height: 2px; background: #10B981; }
+
+        .page-body {
+            flex: 1;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 48px 24px;
+            overflow-y: auto;
+        }
+
+        .verification-wrapper {
+            width: 100%;
+            max-width: 560px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .verification-wrapper h1 { font-size: 28px; font-weight: 800; color: #111827; }
+        .verification-wrapper .subtitle { font-size: 15px; color: #6B7280; margin-top: 8px; margin-bottom: 8px; }
+
+        .v-card {
+            background: white; border-radius: 20px;
+            border: 1.5px solid #E5E7EB; overflow: hidden;
+        }
+
+        .v-card-header {
+            padding: 20px 24px;
+            display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 1px solid #F3F4F6;
+        }
+        .v-card-header .left { display: flex; align-items: center; gap: 14px; }
+        .v-icon { width: 40px; height: 40px; border-radius: 12px; background: #EEF2FF; display: flex; align-items: center; justify-content: center; color: #4F46E5; font-size: 20px; }
+        .v-icon.green { background: #D1FAE5; color: #10B981; }
+        .v-icon.orange { background: #FEF3C7; color: #F59E0B; }
+        .v-step-label { font-size: 16px; font-weight: 700; color: #111827; }
+        .v-step-sub { font-size: 13px; color: #6B7280; margin-top: 2px; }
+        .v-status { font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 50px; }
+        .status-pending { background: #F3F4F6; color: #6B7280; }
+        .status-verified { background: #D1FAE5; color: #10B981; }
+        .status-active { background: #EEF2FF; color: #4F46E5; }
+
+        .v-card-body { padding: 24px; }
+
+        /* OTP */
+        .otp-inputs { display: flex; gap: 10px; margin-bottom: 16px; }
+        .otp-inputs input {
+            width: 52px; height: 58px; text-align: center;
+            border-radius: 12px; border: 1.5px solid #E5E7EB;
+            font-size: 22px; font-weight: 800; outline: none; transition: 0.2s;
+            font-family: inherit;
+        }
+        .otp-inputs input:focus { border-color: #4F46E5; box-shadow: 0 0 0 3px rgba(79,70,229,0.1); }
+        .otp-inputs input.filled { border-color: #4F46E5; background: #F5F3FF; }
+
+        .resend-link { font-size: 13px; color: #6B7280; }
+        .resend-link a { color: #4F46E5; font-weight: 600; cursor: pointer; text-decoration: none; }
+
+        /* ID Cards */
+        .id-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+        .id-option {
+            padding: 16px 12px; border-radius: 14px; border: 1.5px solid #E5E7EB;
+            text-align: center; cursor: pointer; transition: 0.2s; background: white;
+        }
+        .id-option:hover { border-color: #4F46E5; background: #F5F3FF; }
+        .id-option.selected { border-color: #4F46E5; background: #EEF2FF; }
+        .id-option i { font-size: 26px; color: #4F46E5; display: block; margin-bottom: 8px; }
+        .id-option span { font-size: 12px; font-weight: 700; color: #374151; }
+
+        .digilocker-btn {
+            width: 100%; padding: 13px; border-radius: 12px;
+            border: 1.5px solid #1A73E8; background: white; color: #1A73E8;
+            font-weight: 700; font-size: 14px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            transition: 0.2s; margin-bottom: 16px;
+        }
+        .digilocker-btn:hover { background: #E8F0FE; }
+
+        .v-btn {
+            width: 100%; padding: 14px; border-radius: 12px; border: none;
+            background: #4F46E5; color: white; font-weight: 700; font-size: 15px;
+            cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .v-btn:hover { background: #4338CA; }
+
+        /* Face */
+        .face-placeholder {
+            width: 100%; height: 180px; border-radius: 14px;
+            background: #F3F4F6; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 8px;
+            margin-bottom: 16px; border: 2px dashed #E5E7EB; cursor: pointer;
+            transition: 0.2s;
+        }
+        .face-placeholder:hover { border-color: #4F46E5; background: #F5F3FF; }
+        .face-placeholder i { font-size: 40px; color: #9CA3AF; }
+        .face-placeholder span { font-size: 13px; color: #9CA3AF; }
+
+        /* Success */
+        .success-screen {
+            display: none;
+            position: fixed; inset: 0; z-index: 100;
+            background: white;
+            flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; padding: 40px;
+        }
+        .success-circle {
+            width: 100px; height: 100px; border-radius: 50%;
+            background: #D1FAE5; display: flex; align-items: center; justify-content: center;
+            font-size: 52px; color: #10B981; margin: 0 auto 24px;
+            animation: pop 0.5s ease-out;
+        }
+        @keyframes pop { 0% { transform: scale(0); } 80% { transform: scale(1.1); } 100% { transform: scale(1); } }
+        .success-screen h1 { font-size: 32px; font-weight: 800; color: #111827; margin-bottom: 12px; }
+        .success-screen p { font-size: 16px; color: #6B7280; margin-bottom: 32px; }
+        .go-btn {
+            padding: 16px 40px; border-radius: 14px; border: none;
+            background: linear-gradient(135deg, #4F46E5, #7C3AED);
+            color: white; font-weight: 800; font-size: 16px; cursor: pointer;
+        }
+
+        /* Collapsed card state */
+        .v-card.locked { opacity: 0.5; pointer-events: none; }
+        .v-card.completed .v-card-header { background: #F0FDF4; }
+
+        @media (max-width: 600px) {
+            .id-grid { grid-template-columns: 1fr 1fr; }
+            .page-body { padding: 24px 16px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="page-header">
+        <div class="logo">
+            <div class="logo-icon"><i class="ph ph-target"></i></div>
+            TaskHub
+        </div>
+        <div class="step-indicator">
+            <div class="step done"><div class="step-num"><i class="ph ph-check"></i></div> Account</div>
+            <div class="step-sep"></div>
+            <div class="step done"><div class="step-num"><i class="ph ph-check"></i></div> Profile</div>
+            <div class="step-sep"></div>
+            <div class="step active"><div class="step-num">3</div> Verify</div>
+        </div>
+    </header>
+
+    <div class="page-body">
+        <div class="verification-wrapper">
+            <div>
+                <h1>Verify Your Identity</h1>
+                <p class="subtitle">Complete these steps to unlock all TaskHub features.</p>
+            </div>
+
+            <!-- Step 1: Phone OTP -->
+            <div class="v-card" id="step1-card">
+                <div class="v-card-header">
+                    <div class="left">
+                        <div class="v-icon"><i class="ph ph-device-mobile"></i></div>
+                        <div>
+                            <div class="v-step-label">Phone Verification</div>
+                            <div class="v-step-sub">4-digit OTP sent to +91 ••••••9876</div>
+                        </div>
+                    </div>
+                    <div class="v-status status-active">Step 1 of 3</div>
+                </div>
+                <div class="v-card-body">
+                    <div class="otp-inputs">
+                        <input type="text" maxlength="1" id="otp1" oninput="otpNext(this, 'otp2')">
+                        <input type="text" maxlength="1" id="otp2" oninput="otpNext(this, 'otp3')">
+                        <input type="text" maxlength="1" id="otp3" oninput="otpNext(this, 'otp4')">
+                        <input type="text" maxlength="1" id="otp4" oninput="otpNext(this, null)">
+                    </div>
+                    <div class="resend-link">Didn't receive it? <a onclick="resendOTP()">Resend OTP</a></div>
+                    <br>
+                    <button class="v-btn" onclick="completeStep(1)">
+                        <i class="ph ph-check-circle"></i> Verify OTP
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: ID Verification -->
+            <div class="v-card locked" id="step2-card">
+                <div class="v-card-header">
+                    <div class="left">
+                        <div class="v-icon orange"><i class="ph ph-identification-card"></i></div>
+                        <div>
+                            <div class="v-step-label">Government ID</div>
+                            <div class="v-step-sub">Aadhar, PAN, or Driving License</div>
+                        </div>
+                    </div>
+                    <div class="v-status status-pending">Step 2 of 3</div>
+                </div>
+                <div class="v-card-body">
+                    <div class="id-grid">
+                        <div class="id-option" onclick="selectId(this)">
+                            <i class="ph ph-identification-card"></i>
+                            <span>Aadhar Card</span>
+                        </div>
+                        <div class="id-option" onclick="selectId(this)">
+                            <i class="ph ph-credit-card"></i>
+                            <span>PAN Card</span>
+                        </div>
+                        <div class="id-option" onclick="selectId(this)">
+                            <i class="ph ph-car"></i>
+                            <span>Driving License</span>
+                        </div>
+                    </div>
+                    <button class="digilocker-btn">
+                        <i class="ph-fill ph-shield-check"></i> Connect via DigiLocker
+                    </button>
+                    <button class="v-btn" onclick="simulateIdCheck()">
+                        <i class="ph ph-magnifying-glass"></i> Verify Selected ID
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 3: Face Verification -->
+            <div class="v-card locked" id="step3-card">
+                <div class="v-card-header">
+                    <div class="left">
+                        <div class="v-icon green"><i class="ph ph-camera"></i></div>
+                        <div>
+                            <div class="v-step-label">Face Verification</div>
+                            <div class="v-step-sub">Quick selfie to match your ID photo</div>
+                        </div>
+                    </div>
+                    <div class="v-status status-pending">Step 3 of 3</div>
+                </div>
+                <div class="v-card-body">
+                    <div class="face-placeholder" onclick="captureFace()">
+                        <i class="ph ph-camera"></i>
+                        <span>Click to open camera</span>
+                    </div>
+                    <button class="v-btn" onclick="completeStep(3)">
+                        <i class="ph ph-check-circle"></i> Finish Verification
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="success-screen" id="success-screen">
+        <div class="success-circle"><i class="ph-fill ph-check-circle"></i></div>
+        <h1>You're All Set! 🎉</h1>
+        <p>Your identity has been verified. Welcome to TaskHub!</p>
+        <button class="go-btn" onclick="location.href='index.html'">Go to Dashboard →</button>
+    </div>
+
+    <script>
+        function otpNext(el, nextId) {
+            el.classList.toggle('filled', el.value.length > 0);
+            if (el.value.length === 1 && nextId) document.getElementById(nextId).focus();
+        }
+
+        function resendOTP() {
+            alert('OTP resent! (Simulation)');
+        }
+
+        function selectId(el) {
+            document.querySelectorAll('.id-option').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        function simulateIdCheck() {
+            const btn = document.querySelector('#step2-card .v-btn');
+            btn.innerHTML = '<i class="ph ph-spinner ph-spin"></i> Verifying...';
+            btn.disabled = true;
+            setTimeout(() => {
+                btn.innerHTML = '<i class="ph ph-check-circle"></i> ID Verified!';
+                btn.style.background = '#10B981';
+                setTimeout(() => completeStep(2), 600);
+            }, 2000);
+        }
+
+        function captureFace() {
+            const ph = document.querySelector('.face-placeholder');
+            ph.innerHTML = '<i class="ph ph-spinner ph-spin" style="font-size:40px;color:#4F46E5"></i><span>Processing...</span>';
+            setTimeout(() => {
+                ph.innerHTML = '<i class="ph-fill ph-check-circle" style="font-size:40px;color:#10B981"></i><span style="color:#10B981;font-weight:700">Face Captured!</span>';
+            }, 1500);
+        }
+
+        function completeStep(n) {
+            const card = document.getElementById(`step${n}-card`);
+            card.classList.add('completed');
+            card.classList.remove('locked');
+            card.querySelector('.v-status').textContent = '✓ Verified';
+            card.querySelector('.v-status').classList.replace('status-active', 'status-verified');
+
+            if (n < 3) {
+                const nextCard = document.getElementById(`step${n+1}-card`);
+                nextCard.classList.remove('locked');
+                nextCard.querySelector('.v-status').classList.replace('status-pending', 'status-active');
+            } else {
+                setTimeout(() => {
+                    const ss = document.getElementById('success-screen');
+                    ss.style.display = 'flex';
+                }, 400);
+            }
+        }
+    </script>
+</body>
+</html>

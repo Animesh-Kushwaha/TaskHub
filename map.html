@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explore Gigs | TaskHub Map</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        #full-map { height: 100vh; width: 100vw; }
+        .map-overlay-header {
+            position: absolute; top: 20px; left: 20px; z-index: 1000;
+            background: white; padding: 12px 24px; border-radius: 50px;
+            box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 16px;
+        }
+        
+        /* Gig Detail Sidebar */
+        .gig-detail-sidebar {
+            position: fixed; right: -400px; top: 20px; bottom: 20px;
+            width: 360px; background: white; border-radius: 24px;
+            box-shadow: var(--shadow-glass); z-index: 2000;
+            padding: 32px; transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex; flex-direction: column; border: 1px solid var(--border);
+        }
+        .gig-detail-sidebar.active { right: 20px; }
+        
+        .detail-media { width: 100%; height: 200px; border-radius: 16px; background: #F3F4F6; margin-bottom: 24px; overflow: hidden; }
+        .detail-media img { width: 100%; height: 100%; object-fit: cover; }
+        .close-detail { position: absolute; top: 20px; right: 20px; cursor: pointer; color: var(--text-muted); }
+    </style>
+</head>
+<body style="overflow: hidden;">
+    <div id="full-map"></div>
+
+    <div class="map-overlay-header">
+        <a href="index.html" style="text-decoration: none; color: var(--text-main); font-weight: 800; display: flex; align-items: center; gap: 8px;">
+            <i class="ph ph-arrow-left"></i> Exit Map
+        </a>
+        <div style="width: 1px; height: 24px; background: var(--border);"></div>
+        <span id="map-location-status" style="font-weight: 600; color: var(--primary);">Discovering gigs near you...</span>
+    </div>
+
+    <!-- Gig Detail Sidebar -->
+    <div class="gig-detail-sidebar" id="gig-sidebar">
+        <i class="ph ph-x close-detail" onclick="closeSidebar()" style="font-size: 24px;"></i>
+        <div class="detail-media">
+            <img src="https://images.unsplash.com/photo-1581578731548-c64695ce6958?w=800" id="sidebar-img">
+        </div>
+        <h2 id="sidebar-title" style="font-size: 20px; margin-bottom: 8px;">iPhone Screen Repair</h2>
+        <div id="sidebar-meta" style="color: var(--text-muted); font-size: 14px; margin-bottom: 16px;">
+            <i class="ph ph-map-pin"></i> 2.4km away • ₹3,500
+        </div>
+        <p id="sidebar-desc" style="line-height: 1.6; color: var(--text-muted); margin-bottom: 24px;">
+            Cracked screen needs fixing for iPhone 13. Parts are ready, just need a skilled technician.
+        </p>
+        
+        <div style="margin-top: auto;">
+            <button class="startup-btn primary" style="width: 100%;" onclick="acceptGig()">
+                <i class="ph ph-check-circle"></i> Accept & Chat
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let map;
+        const params = new URLSearchParams(window.location.search);
+        const lat = parseFloat(params.get('lat')) || 19.0760;
+        const lng = parseFloat(params.get('lng')) || 72.8777;
+
+        function initMap() {
+            map = L.map('full-map', { zoomControl: false }).setView([lat, lng], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+            // Add demo pins
+            const demoGigs = [
+                { lat: lat + 0.01, lng: lng + 0.005, title: 'House Cleaning', budget: 1200, img: 'https://images.unsplash.com/photo-1581578731548-c64695ce6958?w=800' },
+                { lat: lat - 0.005, lng: lng + 0.012, title: 'Delivery Help', budget: 400, img: 'https://images.unsplash.com/photo-1526367764999-5fefc8b36d1f?w=800' },
+                { lat: lat + 0.008, lng: lng - 0.008, title: 'Math Tutoring', budget: 600, img: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=800' }
+            ];
+
+            demoGigs.forEach(gig => {
+                const markerIcon = L.divIcon({
+                    html: `<div style="background: var(--primary); color: white; padding: 6px 12px; border-radius: 50px; font-weight: 800; font-size: 12px; box-shadow: var(--shadow-md);">₹${gig.budget}</div>`,
+                    className: 'price-pin', iconSize: [50, 30]
+                });
+                const marker = L.marker([gig.lat, gig.lng], { icon: markerIcon }).addTo(map);
+                marker.on('click', () => showGigDetails(gig));
+            });
+        }
+
+        function showGigDetails(gig) {
+            document.getElementById('sidebar-title').innerText = gig.title;
+            document.getElementById('sidebar-meta').innerHTML = `<i class="ph ph-map-pin"></i> Proximity: Near You • ₹${gig.budget}`;
+            document.getElementById('sidebar-img').src = gig.img;
+            document.getElementById('gig-sidebar').classList.add('active');
+        }
+
+        function closeSidebar() {
+            document.getElementById('gig-sidebar').classList.remove('active');
+        }
+
+        function acceptGig() {
+            alert("Gig Accepted! Opening secure chat...");
+            location.href = 'chat.html';
+        }
+
+        window.onload = initMap;
+    </script>
+</body>
+</html>

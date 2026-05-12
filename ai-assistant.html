@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assistant - TaskHub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background-color: var(--bg-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .ai-page-container {
+            width: 100%;
+            max-width: 800px;
+            height: 90vh;
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-glass);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        .ai-header {
+            padding: 20px 32px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .ai-header h1 {
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .ai-header i { color: var(--primary); }
+        
+        .ai-chat-expanded {
+            flex-grow: 1;
+            padding: 32px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .ai-message {
+            max-width: 80%;
+            padding: 16px 20px;
+            border-radius: var(--radius-lg);
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+        .ai-message.bot {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            border-bottom-left-radius: 4px;
+        }
+        .ai-message.user {
+            background-color: var(--primary);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .ai-footer {
+            padding: 24px 32px;
+            border-top: 1px solid var(--border);
+        }
+        .ai-input-wrapper {
+            display: flex;
+            gap: 12px;
+            background: var(--bg-main);
+            padding: 8px 8px 8px 24px;
+            border-radius: var(--radius-full);
+            border: 1px solid var(--border);
+        }
+        .ai-input-wrapper input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+        .ai-input-wrapper button {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: opacity 0.2s;
+        }
+        .ai-input-wrapper button:hover {
+            opacity: 0.9;
+        }
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-muted);
+            font-weight: 500;
+            transition: color 0.2s;
+            text-decoration: none;
+        }
+        .back-btn:hover { color: var(--primary); }
+
+
+        .suggest-btn {
+            padding: 8px 16px; background: white; border: 1px solid var(--border);
+            border-radius: 50px; font-size: 13px; font-weight: 600;
+            color: var(--primary); cursor: pointer; transition: 0.2s;
+        }
+        .suggest-btn:hover { background: var(--primary-light); border-color: var(--primary); }
+
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 12px 16px;
+            background: var(--bg-main);
+            border-radius: var(--radius-md);
+            width: fit-content;
+        }
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--text-muted);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="ai-page-container">
+        <header class="ai-header">
+            <a href="index.html" class="back-btn"><i class="ph ph-arrow-left"></i> Back to Dashboard</a>
+            <h1><i class="ph-fill ph-robot"></i> TaskHub AI</h1>
+            <div style="width: 100px;"></div> <!-- Spacer -->
+        </header>
+
+        <div class="ai-chat-expanded" id="chat-area">
+            <div class="ai-message bot">
+                Hello! I'm your TaskHub AI. I can help you find jobs, explain how to post gigs, or answer any questions about the platform.
+            </div>
+            
+            <!-- Suggested Questions -->
+            <div class="suggested-questions" style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto;">
+                <button class="suggest-btn" onclick="sendSuggested('Are there any gigs near me?')">Gigs near me?</button>
+                <button class="suggest-btn" onclick="sendSuggested('How do I post a job?')">How to post?</button>
+                <button class="suggest-btn" onclick="sendSuggested('Show me tech jobs')">Tech jobs?</button>
+            </div>
+        </div>
+
+        <div class="ai-footer">
+            <div class="ai-input-wrapper">
+                <input type="text" id="user-input" placeholder="Ask anything about TaskHub...">
+                <button id="send-btn"><i class="ph ph-paper-plane-right"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatArea = document.getElementById('chat-area');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+
+        function sendSuggested(text) {
+            userInput.value = text;
+            handleSend();
+        }
+
+        const appendMessage = (text, isUser = false) => {
+            const msg = document.createElement('div');
+            msg.className = `ai-message ${isUser ? 'user' : 'bot'}`;
+            msg.innerHTML = text;
+            chatArea.appendChild(msg);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        };
+
+        const showTypingIndicator = () => {
+            const indicator = document.createElement('div');
+            indicator.className = 'typing-indicator';
+            indicator.id = 'typing-indicator';
+            indicator.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+            chatArea.appendChild(indicator);
+            chatArea.scrollTop = chatArea.scrollHeight;
+            return indicator;
+        };
+
+        const callGeminiAPI = async (prompt) => {
+            try {
+                const response = await fetch('http://127.0.0.1:3000/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt })
+                });
+                
+                const responseText = await response.text();
+                console.log("AI Response Raw:", responseText);
+                
+                if (!response.ok) {
+                    return `<i>Error ${response.status}: ${responseText || "Unknown error"}</i>`;
+                }
+
+                const data = JSON.parse(responseText);
+                return data.text || "I couldn't generate a response.";
+            } catch (error) {
+                console.error("Fetch Error:", error);
+                return `<i>Connection Error: Could not reach the AI server. Please make sure the backend is running.</i>`;
+            }
+        };
+
+
+        const handleSend = async () => {
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            appendMessage(text, true);
+            userInput.value = '';
+
+            const typing = showTypingIndicator();
+            const response = await callGeminiAPI(text);
+            typing.remove();
+            appendMessage(response, false);
+        };
+
+        sendBtn.addEventListener('click', handleSend);
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleSend();
+        });
+    </script>
+</body>
+</html>

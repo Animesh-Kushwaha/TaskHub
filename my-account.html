@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Account | TaskHub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background: #F9FAFB; min-height: 100vh; }
+
+        .app { display: grid; grid-template-columns: 240px 1fr 320px; min-height: 100vh; }
+
+        /* Sidebar */
+        .sidebar {
+            background: white; border-right: 1px solid #E5E7EB;
+            padding: 24px 16px; display: flex; flex-direction: column; gap: 4px;
+            position: sticky; top: 0; height: 100vh;
+        }
+        .logo { display: flex; align-items: center; gap: 10px; padding: 8px 12px; margin-bottom: 20px; }
+        .logo-icon { width: 36px; height: 36px; background: #4F46E5; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 18px; }
+        .logo-text { font-weight: 800; font-size: 18px; color: #4F46E5; }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 10px; text-decoration: none; color: #6B7280; font-weight: 600; font-size: 14px; transition: 0.15s; }
+        .nav-item:hover { background: #F3F4F6; color: #111827; }
+        .nav-item.active { background: #EEF2FF; color: #4F46E5; }
+        .nav-item i { font-size: 18px; }
+
+        /* Main */
+        .main { overflow-y: auto; }
+
+        /* Profile Hero */
+        .profile-hero {
+            background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+            padding: 48px 40px 80px;
+            position: relative;
+        }
+        .profile-hero::after {
+            content: '';
+            position: absolute; bottom: 0; left: 0; right: 0; height: 40px;
+            background: #F9FAFB; border-radius: 40px 40px 0 0;
+        }
+        .hero-content { display: flex; align-items: flex-end; gap: 24px; position: relative; z-index: 1; }
+        .avatar-wrap { position: relative; }
+        .avatar-wrap img { width: 96px; height: 96px; border-radius: 50%; border: 4px solid white; object-fit: cover; }
+        .verified-badge {
+            position: absolute; bottom: 4px; right: 0;
+            background: #10B981; color: white; border-radius: 50%;
+            width: 26px; height: 26px; display: flex; align-items: center; justify-content: center;
+            font-size: 14px; border: 2px solid white;
+        }
+        .hero-info { color: white; }
+        .hero-info h1 { font-size: 26px; font-weight: 800; margin-bottom: 4px; }
+        .hero-info .tagline { font-size: 14px; opacity: 0.85; margin-bottom: 10px; }
+        .hero-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+        .hero-tag { background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); color: white; padding: 4px 12px; border-radius: 50px; font-size: 12px; font-weight: 600; }
+        .edit-profile-btn {
+            margin-left: auto; padding: 10px 20px; border-radius: 10px;
+            background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+            color: white; font-weight: 700; font-size: 13px; cursor: pointer;
+            display: flex; align-items: center; gap: 6px; backdrop-filter: blur(8px);
+            transition: 0.2s;
+        }
+        .edit-profile-btn:hover { background: rgba(255,255,255,0.25); }
+
+        /* Stats Row */
+        .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 0 40px; margin-top: -8px; margin-bottom: 32px; }
+        .stat-card {
+            background: white; border-radius: 16px; padding: 20px;
+            border: 1px solid #E5E7EB; text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04); transition: 0.2s;
+        }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+        .stat-card .val { font-size: 28px; font-weight: 800; color: #111827; }
+        .stat-card .lbl { font-size: 12px; color: #6B7280; margin-top: 4px; font-weight: 600; }
+        .stat-card .icon { font-size: 22px; margin-bottom: 8px; }
+
+        /* Content */
+        .content-area { padding: 0 40px 40px; display: flex; flex-direction: column; gap: 24px; }
+        .section-card { background: white; border-radius: 20px; border: 1px solid #E5E7EB; overflow: hidden; }
+        .section-header { padding: 20px 24px; border-bottom: 1px solid #F3F4F6; display: flex; align-items: center; justify-content: space-between; }
+        .section-header h3 { font-size: 16px; font-weight: 800; color: #111827; display: flex; align-items: center; gap: 8px; }
+        .section-header h3 i { color: #4F46E5; }
+        .see-all { font-size: 13px; font-weight: 600; color: #4F46E5; cursor: pointer; text-decoration: none; }
+
+        /* Gig List */
+        .gig-list { padding: 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+        .gig-row {
+            display: flex; align-items: center; gap: 16px;
+            padding: 14px; border-radius: 14px; border: 1px solid #F3F4F6;
+            transition: 0.2s; cursor: pointer;
+        }
+        .gig-row:hover { background: #F9FAFB; border-color: #E5E7EB; }
+        .gig-img { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; flex-shrink: 0; background: #EEF2FF; display: flex; align-items: center; justify-content: center; color: #4F46E5; font-size: 22px; }
+        .gig-img img { width: 100%; height: 100%; border-radius: 10px; object-fit: cover; }
+        .gig-info { flex: 1; min-width: 0; }
+        .gig-title { font-size: 14px; font-weight: 700; color: #111827; margin-bottom: 4px; }
+        .gig-meta { font-size: 12px; color: #6B7280; display: flex; align-items: center; gap: 10px; }
+        .gig-budget { font-weight: 700; color: #4F46E5; font-size: 15px; }
+        .gig-status { padding: 4px 10px; border-radius: 50px; font-size: 11px; font-weight: 700; }
+        .status-active { background: #D1FAE5; color: #059669; }
+        .status-pending { background: #FEF3C7; color: #D97706; }
+        .status-done { background: #F3F4F6; color: #6B7280; }
+
+        /* Reviews */
+        .review-list { padding: 16px 24px; display: flex; flex-direction: column; gap: 14px; }
+        .review-item { padding: 16px; border-radius: 14px; border: 1px solid #F3F4F6; }
+        .review-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+        .review-avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+        .reviewer-name { font-size: 14px; font-weight: 700; color: #111827; }
+        .reviewer-date { font-size: 11px; color: #9CA3AF; }
+        .stars { color: #F59E0B; font-size: 13px; }
+        .review-text { font-size: 13px; color: #6B7280; line-height: 1.6; }
+
+        /* Quick Actions */
+        .actions-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 16px 24px; }
+        .action-btn {
+            padding: 16px; border-radius: 14px; border: 1.5px solid #E5E7EB;
+            background: white; cursor: pointer; text-align: center;
+            transition: 0.2s; text-decoration: none;
+        }
+        .action-btn:hover { border-color: #4F46E5; background: #F5F3FF; transform: translateY(-2px); }
+        .action-btn i { font-size: 26px; color: #4F46E5; display: block; margin-bottom: 8px; }
+        .action-btn span { font-size: 12px; font-weight: 700; color: #374151; }
+
+        /* Right Panel */
+        .right-panel { border-left: 1px solid #E5E7EB; padding: 32px 24px; display: flex; flex-direction: column; gap: 20px; background: white; }
+        .panel-card { background: #F9FAFB; border-radius: 16px; padding: 20px; border: 1px solid #E5E7EB; }
+        .panel-card h4 { font-size: 14px; font-weight: 800; color: #111827; margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+        .earning-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #E5E7EB; font-size: 13px; }
+        .earning-row:last-child { border-bottom: none; }
+        .earning-row .label { color: #6B7280; }
+        .earning-row .value { font-weight: 800; color: #111827; }
+        .withdraw-btn {
+            width: 100%; padding: 12px; border-radius: 10px; border: none;
+            background: linear-gradient(135deg, #4F46E5, #7C3AED);
+            color: white; font-weight: 700; font-size: 13px; cursor: pointer;
+            margin-top: 12px; transition: 0.2s;
+        }
+        .withdraw-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+        .skill-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+        .skill-tag { padding: 6px 12px; background: #EEF2FF; color: #4F46E5; border-radius: 50px; font-size: 12px; font-weight: 700; }
+
+        .progress-bar-wrap { margin-bottom: 12px; }
+        .progress-label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+        .progress-bar { height: 6px; border-radius: 50px; background: #E5E7EB; overflow: hidden; }
+        .progress-fill { height: 100%; border-radius: 50px; background: linear-gradient(90deg, #4F46E5, #7C3AED); }
+
+        @media (max-width: 1200px) { .app { grid-template-columns: 200px 1fr; } .right-panel { display: none; } }
+        @media (max-width: 768px) { .app { grid-template-columns: 1fr; } .sidebar { display: none; } .stats-row { grid-template-columns: 1fr 1fr; } .actions-grid { grid-template-columns: 1fr 1fr; } }
+    </style>
+</head>
+<body>
+<div class="app">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon"><i class="ph ph-target"></i></div>
+            <span class="logo-text">TaskHub</span>
+        </div>
+        <a href="index.html" class="nav-item"><i class="ph ph-house"></i> Home</a>
+        <a href="index.html" class="nav-item"><i class="ph ph-compass"></i> Explore</a>
+        <a href="add-job.html" class="nav-item"><i class="ph ph-plus-circle"></i> Post a Gig</a>
+        <a href="my-gigs.html" class="nav-item"><i class="ph ph-briefcase"></i> My Gigs</a>
+        <a href="chat.html" class="nav-item"><i class="ph ph-chat-circle-dots"></i> Messages</a>
+        <a href="my-account.html" class="nav-item active"><i class="ph ph-user-circle"></i> My Account</a>
+        <a href="settings.html" class="nav-item"><i class="ph ph-gear"></i> Settings</a>
+
+        <div style="margin-top: auto;">
+            <button onclick="handleLogout()" style="width:100%;padding:12px;border-radius:10px;border:1.5px solid #FEE2E2;background:#FFF5F5;color:#DC2626;font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;">
+                <i class="ph ph-sign-out"></i> Sign Out
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- Hero -->
+        <div class="profile-hero">
+            <div class="hero-content">
+                <div class="avatar-wrap">
+                    <img id="profile-avatar" src="https://ui-avatars.com/api/?name=User&background=4F46E5&color=fff&size=96" alt="Avatar">
+                    <div class="verified-badge"><i class="ph-fill ph-check"></i></div>
+                </div>
+                <div class="hero-info">
+                    <h1 id="profile-name">My Account</h1>
+                    <div class="tagline" id="profile-email">user@taskhub.in</div>
+                    <div class="hero-tags">
+                        <span class="hero-tag"><i class="ph ph-map-pin"></i> Mumbai, India</span>
+                        <span class="hero-tag"><i class="ph ph-shield-check"></i> ID Verified</span>
+                        <span class="hero-tag"><i class="ph ph-star"></i> Top Rated</span>
+                    </div>
+                </div>
+                <button class="edit-profile-btn" onclick="location.href='profile-setup.html'">
+                    <i class="ph ph-pencil"></i> Edit Profile
+                </button>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="icon" style="color:#4F46E5;">💼</div>
+                <div class="val" id="stat-gigs">12</div>
+                <div class="lbl">Gigs Completed</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon" style="color:#10B981;">💰</div>
+                <div class="val" id="stat-earned">₹24K</div>
+                <div class="lbl">Total Earned</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon" style="color:#F59E0B;">⭐</div>
+                <div class="val">4.9</div>
+                <div class="lbl">Avg. Rating</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon" style="color:#6D28D9;">🤝</div>
+                <div class="val">98%</div>
+                <div class="lbl">Completion Rate</div>
+            </div>
+        </div>
+
+        <div class="content-area">
+
+            <!-- Quick Actions -->
+            <div class="section-card">
+                <div class="section-header">
+                    <h3><i class="ph ph-lightning"></i> Quick Actions</h3>
+                </div>
+                <div class="actions-grid">
+                    <a href="add-job.html" class="action-btn">
+                        <i class="ph-fill ph-plus-circle"></i>
+                        <span>Post a Gig</span>
+                    </a>
+                    <a href="my-gigs.html" class="action-btn">
+                        <i class="ph-fill ph-briefcase"></i>
+                        <span>View My Gigs</span>
+                    </a>
+                    <a href="chat.html" class="action-btn">
+                        <i class="ph-fill ph-chat-circle-dots"></i>
+                        <span>Messages</span>
+                    </a>
+                    <a href="verification.html" class="action-btn">
+                        <i class="ph-fill ph-shield-check"></i>
+                        <span>Verification</span>
+                    </a>
+                    <a href="ai-assistant.html" class="action-btn">
+                        <i class="ph-fill ph-sparkle"></i>
+                        <span>AI Assistant</span>
+                    </a>
+                    <a href="profile-setup.html" class="action-btn">
+                        <i class="ph-fill ph-pencil"></i>
+                        <span>Edit Profile</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Active Gigs -->
+            <div class="section-card">
+                <div class="section-header">
+                    <h3><i class="ph ph-briefcase"></i> My Active Gigs</h3>
+                    <a href="add-job.html" class="see-all">+ Post New</a>
+                </div>
+                <div class="gig-list" id="my-gigs-list">
+                    <!-- Loaded dynamically -->
+                    <div style="text-align:center;padding:32px;color:#9CA3AF;">
+                        <i class="ph ph-spinner ph-spin" style="font-size:28px;"></i>
+                        <p style="margin-top:8px;font-size:14px;">Loading gigs...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reviews -->
+            <div class="section-card">
+                <div class="section-header">
+                    <h3><i class="ph ph-star"></i> Reviews & Ratings</h3>
+                    <span class="see-all">See All</span>
+                </div>
+                <div class="review-list">
+                    <div class="review-item">
+                        <div class="review-top">
+                            <img class="review-avatar" src="https://ui-avatars.com/api/?name=Rahul+S&background=10B981&color=fff" alt="">
+                            <div>
+                                <div class="reviewer-name">Rahul Sharma</div>
+                                <div class="reviewer-date">2 days ago</div>
+                            </div>
+                            <div class="stars" style="margin-left:auto;">★★★★★</div>
+                        </div>
+                        <div class="review-text">Excellent work! Completed the cleaning task ahead of schedule and was very professional throughout. Highly recommend!</div>
+                    </div>
+                    <div class="review-item">
+                        <div class="review-top">
+                            <img class="review-avatar" src="https://ui-avatars.com/api/?name=Priya+M&background=F59E0B&color=fff" alt="">
+                            <div>
+                                <div class="reviewer-name">Priya Mehta</div>
+                                <div class="reviewer-date">1 week ago</div>
+                            </div>
+                            <div class="stars" style="margin-left:auto;">★★★★★</div>
+                        </div>
+                        <div class="review-text">Great tech support! Fixed my laptop issues quickly and explained everything clearly. Will hire again.</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Right Panel -->
+    <aside class="right-panel">
+
+        <!-- Earnings -->
+        <div class="panel-card">
+            <h4><i class="ph-fill ph-currency-inr" style="color:#10B981;"></i> Earnings Overview</h4>
+            <div class="earning-row"><span class="label">This Month</span><span class="value" style="color:#10B981;">₹8,500</span></div>
+            <div class="earning-row"><span class="label">Last Month</span><span class="value">₹6,200</span></div>
+            <div class="earning-row"><span class="label">Total Lifetime</span><span class="value">₹24,000</span></div>
+            <div class="earning-row"><span class="label">Pending</span><span class="value" style="color:#F59E0B;">₹1,800</span></div>
+            <button class="withdraw-btn"><i class="ph ph-bank"></i> Withdraw Earnings</button>
+        </div>
+
+        <!-- Skills -->
+        <div class="panel-card">
+            <h4><i class="ph-fill ph-wrench" style="color:#4F46E5;"></i> My Skills</h4>
+            <div class="skill-tags" id="skill-tags-panel">
+                <span class="skill-tag">Cleaning</span>
+                <span class="skill-tag">Tech Support</span>
+                <span class="skill-tag">Delivery</span>
+            </div>
+        </div>
+
+        <!-- Profile Completion -->
+        <div class="panel-card">
+            <h4><i class="ph-fill ph-chart-pie" style="color:#6D28D9;"></i> Profile Strength</h4>
+            <div class="progress-bar-wrap">
+                <div class="progress-label"><span>Overall</span><span>85%</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:85%"></div></div>
+            </div>
+            <div class="progress-bar-wrap">
+                <div class="progress-label"><span>Verification</span><span>100%</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:100%;background:linear-gradient(90deg,#10B981,#059669)"></div></div>
+            </div>
+            <div class="progress-bar-wrap">
+                <div class="progress-label"><span>Reviews</span><span>60%</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:60%;background:linear-gradient(90deg,#F59E0B,#D97706)"></div></div>
+            </div>
+        </div>
+
+        <!-- Member Info -->
+        <div class="panel-card">
+            <h4><i class="ph-fill ph-calendar" style="color:#374151;"></i> Account Info</h4>
+            <div class="earning-row"><span class="label">Member Since</span><span class="value">Apr 2026</span></div>
+            <div class="earning-row"><span class="label">Plan</span><span class="value" style="color:#4F46E5;">Free</span></div>
+            <div class="earning-row"><span class="label">Status</span><span class="value" style="color:#10B981;">✓ Active</span></div>
+        </div>
+    </aside>
+
+</div>
+
+<script>
+    // Load user data from localStorage
+    function loadUserData() {
+        const name = localStorage.getItem('th_name') || localStorage.getItem('th_email')?.split('@')[0] || 'My Account';
+        const email = localStorage.getItem('th_email') || 'user@taskhub.in';
+        const skills = JSON.parse(localStorage.getItem('th_skills') || '[]');
+
+        document.getElementById('profile-name').textContent = name;
+        document.getElementById('profile-email').textContent = email;
+        document.getElementById('profile-avatar').src = `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=4F46E5&color=fff&size=96`;
+
+        if (skills.length > 0) {
+            document.getElementById('skill-tags-panel').innerHTML = skills.map(s => `<span class="skill-tag">${s}</span>`).join('');
+        }
+    }
+
+    // Load gigs from API
+    async function loadMyGigs() {
+        const container = document.getElementById('my-gigs-list');
+        try {
+            const res = await fetch('/api/jobs');
+            const gigs = await res.json();
+            if (!gigs.length) {
+                container.innerHTML = `<div style="text-align:center;padding:32px;color:#9CA3AF;"><i class="ph ph-briefcase" style="font-size:36px;"></i><p style="margin-top:8px;font-size:14px;">No gigs yet. <a href="add-job.html" style="color:#4F46E5;font-weight:700;">Post your first gig</a></p></div>`;
+                return;
+            }
+            container.innerHTML = gigs.slice(0, 5).map(g => `
+                <div class="gig-row">
+                    <div class="gig-img">
+                        ${g.image_url ? `<img src="${g.image_url}" onerror="this.parentElement.innerHTML='<i class=\\"ph ph-image\\"></i>'">` : '<i class="ph ph-image"></i>'}
+                    </div>
+                    <div class="gig-info">
+                        <div class="gig-title">${g.title}</div>
+                        <div class="gig-meta">
+                            <i class="ph ph-map-pin"></i> ${g.location || 'Hyperlocal'}
+                            &bull; ${g.category || 'General'}
+                        </div>
+                    </div>
+                    <div class="gig-budget">₹${g.budget}</div>
+                    <span class="gig-status status-active">Active</span>
+                </div>
+            `).join('');
+
+            // Update stat
+            document.getElementById('stat-gigs').textContent = gigs.length;
+        } catch {
+            container.innerHTML = `<div style="text-align:center;padding:24px;color:#9CA3AF;font-size:14px;">Could not load gigs.</div>`;
+        }
+    }
+
+    function handleLogout() {
+        localStorage.clear();
+        location.href = 'login.html';
+    }
+
+    loadUserData();
+    loadMyGigs();
+</script>
+</body>
+</html>

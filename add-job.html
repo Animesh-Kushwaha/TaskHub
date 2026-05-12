@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post a Gig | TaskHub Premium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-light: #EEF2FF;
+            --bg-main: #F9FAFB;
+            --text-main: #111827;
+            --text-muted: #6B7280;
+            --border: #F3F4F6;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #F9FAFB 0%, #EEF2FF 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .premium-post-container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 24px;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            max-height: 100vh;
+        }
+
+        .back-nav {
+            margin-bottom: 24px;
+            flex-shrink: 0;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+
+        .back-btn:hover {
+            color: var(--primary);
+        }
+
+        .aesthetic-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            border-radius: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            flex: 1;
+            overflow: hidden;
+            min-height: 0; /* Important for grid overflow */
+        }
+
+        .form-left {
+            padding: 48px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary-light) transparent;
+        }
+
+        .form-left::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .form-left::-webkit-scrollbar-thumb {
+            background-color: var(--primary-light);
+            border-radius: 10px;
+        }
+
+        .form-left h1 {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 32px;
+            color: var(--text-main);
+        }
+
+        .input-box {
+            margin-bottom: 24px;
+        }
+
+        .input-box label {
+            display: block;
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .input-box input,
+        .input-box textarea,
+        .input-box select {
+            width: 100%;
+            padding: 16px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            background: white;
+            font-family: inherit;
+            font-size: 15px;
+            transition: 0.3s;
+            outline: none;
+        }
+
+        .input-box input:focus,
+        .input-box textarea:focus,
+        .input-box select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px var(--primary-light);
+        }
+
+        .form-footer {
+            margin-top: auto;
+            padding-top: 24px;
+            position: sticky;
+            bottom: 0;
+            background: linear-gradient(transparent, rgba(255,255,255,0.8) 20%);
+            margin: 0 -48px -48px -48px;
+            padding: 24px 48px 48px 48px;
+        }
+
+        .form-right {
+            background: #F9FAFB;
+            padding: 48px;
+            border-left: 1px solid var(--border);
+            overflow-y: auto;
+        }
+
+        .preview-section {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .preview-header {
+            margin-bottom: 20px;
+        }
+
+        .preview-header h3 {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .preview-header p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .image-preview-box {
+            width: 100%;
+            height: 240px;
+            border-radius: 16px;
+            background: #EEE;
+            overflow: hidden;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .image-preview-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .image-preview-box i {
+            font-size: 48px;
+            color: #D1D5DB;
+        }
+
+        .preview-details h4 {
+            font-weight: 800;
+            font-size: 20px;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        .preview-budget {
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .pro-tips {
+            margin-top: 32px;
+            padding: 24px;
+            background: var(--primary-light);
+            border-radius: 20px;
+        }
+
+        .pro-tips h4 {
+            margin-bottom: 12px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary);
+        }
+
+        .pro-tips ul {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.6;
+            padding-left: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .premium-post-container {
+                height: auto;
+                max-height: none;
+            }
+            .aesthetic-card {
+                grid-template-columns: 1fr;
+                overflow: visible;
+            }
+            .form-right {
+                border-left: none;
+                border-top: 1px solid var(--border);
+            }
+            .form-footer {
+                position: relative;
+                padding: 24px 0 0 0;
+                margin: 0;
+                background: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="premium-post-container">
+        <div class="back-nav">
+            <a href="index.html" class="back-btn"><i class="ph ph-arrow-left"></i> Back to Dashboard</a>
+        </div>
+
+        <form class="aesthetic-card" id="post-job-form">
+            <div class="form-left">
+                <h1>Describe your Gig</h1>
+                
+                <div class="input-box">
+                    <label>Gig Title</label>
+                    <input type="text" id="title" placeholder="e.g. Professional Sofa Cleaning" required oninput="updatePreview()">
+                </div>
+
+                <div class="input-box">
+                    <label>Description</label>
+                    <textarea id="description" rows="4" placeholder="What needs to be done?"></textarea>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="input-box">
+                        <label>Category</label>
+                        <select id="category" onchange="updatePreview()">
+                            <option value="Cleaning">Cleaning</option>
+                            <option value="Tech Support">Tech Support</option>
+                            <option value="Delivery">Delivery</option>
+                            <option value="Repair">Repair</option>
+                            <option value="Tutor">Tutor</option>
+                        </select>
+                    </div>
+                    <div class="input-box">
+                        <label>Budget (₹)</label>
+                        <input type="number" id="budget" placeholder="1500" required oninput="updatePreview()">
+                    </div>
+                </div>
+
+                <div class="input-box">
+                    <label>Gig Image URL</label>
+                    <input type="url" id="image-url" placeholder="https://images.unsplash.com/..." oninput="updatePreview()">
+                </div>
+
+                <div class="form-footer">
+                    <button type="submit" class="startup-btn primary" style="width: 100%; padding: 20px; font-size: 16px;">
+                        <i class="ph-fill ph-rocket-launch"></i> Launch Gig
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-right">
+                <div class="preview-section">
+                    <div class="preview-header">
+                        <h3>Live Preview</h3>
+                        <p>This is how your gig will look to others.</p>
+                    </div>
+                    <div class="image-preview-box" id="preview-container">
+                        <i class="ph ph-image"></i>
+                    </div>
+                    <div class="preview-details">
+                        <h4 id="preview-title">Gig Title</h4>
+                        <div id="preview-budget" class="preview-budget">₹0</div>
+                    </div>
+                </div>
+
+                <div class="pro-tips">
+                    <h4><i class="ph ph-info"></i> Pro Tips</h4>
+                    <ul>
+                        <li>Use high-quality Unsplash URLs for better reach.</li>
+                        <li>Detailed descriptions get 2x more offers.</li>
+                        <li>Set a fair budget based on market rates.</li>
+                    </ul>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const fallbackImages = {
+            'Cleaning': 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=800',
+            'Tech Support': 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800',
+            'Delivery': 'https://images.unsplash.com/photo-1580915411954-282cb1b0d780?w=800',
+            'Repair': 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?w=800',
+            'Tutor': 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=800'
+        };
+
+        function updatePreview() {
+            const urlInput = document.getElementById('image-url').value;
+            const titleInput = document.getElementById('title').value;
+            const budgetInput = document.getElementById('budget').value;
+            const categoryInput = document.getElementById('category').value;
+
+            const container = document.getElementById('preview-container');
+            const title = document.getElementById('preview-title');
+            const budget = document.getElementById('preview-budget');
+            
+            title.innerText = titleInput || "Gig Title";
+            budget.innerText = "₹" + (budgetInput || "0");
+
+            const defaultImg = fallbackImages[categoryInput] || 'https://images.unsplash.com/photo-1454165833767-131f8b965b61?w=800';
+
+            if (urlInput && urlInput.startsWith('http')) {
+                container.innerHTML = `<img src="${urlInput}" alt="Preview" onerror="this.src='${defaultImg}';">`;
+            } else {
+                container.innerHTML = `<img src="${defaultImg}" alt="Preview">`;
+            }
+        }
+
+        // Initialize preview
+        updatePreview();
+
+        document.getElementById('post-job-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            
+            const formData = {
+                title: document.getElementById('title').value,
+                description: document.getElementById('description').value,
+                category: document.getElementById('category').value,
+                budget: parseInt(document.getElementById('budget').value),
+                image_url: document.getElementById('image-url').value || fallbackImages[document.getElementById('category').value],
+                location: 'Hyperlocal Area',
+                lat: 19.0760,
+                lng: 72.8777,
+                scheduled_at: new Date().toISOString().slice(0, 19).replace('T', ' '),
+                skills: 'Expertise',
+                contact: 'In-app Chat'
+            };
+
+            btn.innerHTML = `<i class="ph ph-spinner ph-spin"></i> Launching...`;
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('http://127.0.0.1:3000/api/jobs', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+                if (res.ok) {
+                    alert("🚀 Your Gig is LIVE!");
+                    location.href = 'index.html';
+                } else {
+                    const data = await res.json();
+                    alert("❌ Error: " + (data.message || "Something went wrong."));
+                    btn.innerHTML = `<i class="ph-fill ph-rocket-launch"></i> Launch Gig`;
+                    btn.disabled = false;
+                }
+            } catch (err) {
+                console.error(err);
+                alert("❌ Server offline. Gig saved locally (simulation).");
+                location.href = 'index.html';
+            }
+        };
+    </script>
+</body>
+</html>

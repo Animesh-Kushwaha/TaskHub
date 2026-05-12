@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | TaskHub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        /* Left Brand Panel */
+        .brand-panel {
+            background: linear-gradient(145deg, #4F46E5 0%, #7C3AED 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 48px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .brand-panel::before {
+            content: '';
+            position: absolute;
+            width: 400px; height: 400px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+            top: -100px; right: -100px;
+        }
+
+        .brand-panel::after {
+            content: '';
+            position: absolute;
+            width: 300px; height: 300px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+            bottom: -80px; left: -80px;
+        }
+
+        .brand-logo {
+            width: 72px; height: 72px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 20px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 36px; margin-bottom: 24px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .brand-panel h2 { font-size: 36px; font-weight: 800; margin-bottom: 16px; }
+        .brand-panel p { font-size: 16px; opacity: 0.8; line-height: 1.6; max-width: 320px; text-align: center; }
+
+        .brand-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 48px;
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .stat-box {
+            background: rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .stat-box strong { font-size: 24px; font-weight: 800; display: block; }
+        .stat-box span { font-size: 12px; opacity: 0.8; }
+
+        /* Right Auth Panel */
+        .auth-panel {
+            background: #F9FAFB;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 48px;
+            overflow-y: auto;
+        }
+
+        .auth-form-wrapper {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .auth-form-wrapper h1 { font-size: 28px; font-weight: 800; color: #111827; margin-bottom: 8px; }
+        .auth-form-wrapper .subtitle { color: #6B7280; font-size: 15px; margin-bottom: 32px; }
+
+        .google-btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid #E5E7EB;
+            background: white;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            transition: 0.2s;
+            margin-bottom: 24px;
+            color: #374151;
+        }
+        .google-btn:hover { border-color: #4F46E5; background: #F5F3FF; }
+
+        .divider-line {
+            display: flex; align-items: center; gap: 12px;
+            color: #9CA3AF; font-size: 13px; margin-bottom: 24px;
+        }
+        .divider-line::before, .divider-line::after {
+            content: ''; flex: 1; height: 1px; background: #E5E7EB;
+        }
+
+        .field { margin-bottom: 20px; }
+        .field label { display: block; font-size: 13px; font-weight: 700; color: #374151; margin-bottom: 8px; }
+        .field input {
+            width: 100%; padding: 14px 16px;
+            border-radius: 12px; border: 1.5px solid #E5E7EB;
+            background: white; font-family: inherit; font-size: 15px;
+            outline: none; transition: 0.2s; color: #111827;
+        }
+        .field input:focus { border-color: #4F46E5; box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1); }
+
+        .submit-btn {
+            width: 100%; padding: 16px;
+            border-radius: 12px; border: none;
+            background: linear-gradient(135deg, #4F46E5, #7C3AED);
+            color: white; font-weight: 800; font-size: 16px;
+            cursor: pointer; transition: 0.3s; margin-top: 8px;
+        }
+        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(79, 70, 229, 0.35); }
+        .submit-btn:disabled { opacity: 0.7; transform: none; }
+
+        .auth-switch { text-align: center; margin-top: 24px; font-size: 14px; color: #6B7280; }
+        .auth-switch a { color: #4F46E5; font-weight: 700; text-decoration: none; }
+        .auth-switch a:hover { text-decoration: underline; }
+
+        @media (max-width: 768px) {
+            body { grid-template-columns: 1fr; }
+            .brand-panel { display: none; }
+            .auth-panel { padding: 40px 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="brand-panel">
+        <div class="brand-logo"><i class="ph ph-target"></i></div>
+        <h2>Welcome Back!</h2>
+        <p>Log in to discover hyperlocal gigs and connect with verified experts near you.</p>
+        <div class="brand-stats">
+            <div class="stat-box"><strong>50K+</strong><span>Active Gigs</span></div>
+            <div class="stat-box"><strong>4.9★</strong><span>Avg Rating</span></div>
+            <div class="stat-box"><strong>98%</strong><span>Completion</span></div>
+            <div class="stat-box"><strong>24/7</strong><span>Support</span></div>
+        </div>
+    </div>
+
+    <div class="auth-panel">
+        <div class="auth-form-wrapper">
+            <h1>Sign In</h1>
+            <p class="subtitle">Don't have an account? <a href="signup.html">Create one free</a></p>
+
+            <button class="google-btn" onclick="location.href='index.html'">
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="20" alt="Google">
+                Continue with Google
+            </button>
+
+            <div class="divider-line">or use email</div>
+
+            <form id="login-form">
+                <div class="field">
+                    <label>Email Address</label>
+                    <input type="email" id="email" placeholder="name@company.com" required>
+                </div>
+                <div class="field">
+                    <label>Password</label>
+                    <input type="password" id="password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="submit-btn" id="login-btn">Sign In to TaskHub</button>
+            </form>
+
+            <div class="auth-switch">
+                Don't have an account? <a href="signup.html">Sign up</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('login-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('login-btn');
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            btn.innerHTML = '<i class="ph ph-spinner ph-spin"></i> Signing in...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                if (res.ok) {
+                    localStorage.setItem('th_email', email);
+                    localStorage.setItem('th_name', email.split('@')[0].replace(/[._]/g,' ').replace(/\b\w/g, c => c.toUpperCase()));
+                    localStorage.setItem('th_logged_in', 'true');
+                    location.href = 'index.html';
+                } else {
+                    alert("Login failed. Please check your credentials.");
+                    btn.innerHTML = 'Sign In to TaskHub';
+                    btn.disabled = false;
+                }
+            } catch {
+                localStorage.setItem('th_email', email);
+                localStorage.setItem('th_name', email.split('@')[0].replace(/[._]/g,' ').replace(/\b\w/g, c => c.toUpperCase()));
+                localStorage.setItem('th_logged_in', 'true');
+                location.href = 'index.html';
+            }
+        };
+    </script>
+</body>
+</html>

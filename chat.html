@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat | TaskHub Agreement Engine</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        :root { --primary: #4F46E5; --bg: #F9FAFB; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); margin: 0; display: flex; height: 100vh; }
+        
+        .sidebar { width: 320px; background: white; border-right: 1px solid #E5E7EB; display: flex; flex-direction: column; }
+        .sidebar-header { padding: 24px; border-bottom: 1px solid #E5E7EB; font-weight: 800; font-size: 20px; color: var(--primary); }
+        .chat-list { flex: 1; overflow-y: auto; }
+        .chat-item { padding: 20px; display: flex; gap: 12px; cursor: pointer; transition: 0.2s; }
+        .chat-item:hover { background: #F3F4F6; }
+        .chat-item.active { background: #EEF2FF; border-left: 4px solid var(--primary); }
+        .chat-item img { width: 48px; height: 48px; border-radius: 50%; }
+        
+        .chat-main { flex: 1; display: flex; flex-direction: column; background: white; }
+        .chat-header { padding: 20px 40px; border-bottom: 1px solid #E5E7EB; display: flex; justify-content: space-between; align-items: center; }
+        .agreement-panel { background: #EEF2FF; padding: 12px 24px; border-radius: 50px; font-size: 13px; font-weight: 700; color: var(--primary); }
+        
+        .messages { flex: 1; padding: 40px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+        .msg { max-width: 60%; padding: 14px 20px; border-radius: 20px; font-size: 14px; line-height: 1.5; }
+        .msg.sent { align-self: flex-end; background: var(--primary); color: white; border-bottom-right-radius: 4px; }
+        .msg.received { align-self: flex-start; background: #F3F4F6; color: #111827; border-bottom-left-radius: 4px; }
+        
+        .msg.system { align-self: center; background: #FEF3C7; color: #92400E; font-size: 12px; font-weight: 700; border-radius: 8px; }
+
+        .chat-input { padding: 24px 40px; border-top: 1px solid #E5E7EB; display: flex; gap: 16px; align-items: center; }
+        .chat-input input { flex: 1; padding: 14px 24px; border: 1px solid #E5E7EB; border-radius: 50px; outline: none; }
+        .pay-btn { background: #10B981; color: white; border: none; padding: 14px 24px; border-radius: 50px; font-weight: 800; cursor: pointer; }
+        
+        .back-link { position: absolute; top: 24px; left: 24px; z-index: 100; text-decoration: none; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-header">Messages</div>
+        <div class="chat-list">
+            <div class="chat-item active">
+                <img src="https://ui-avatars.com/api/?name=Aman+Khan&background=random" alt="User">
+                <div>
+                    <div style="font-weight:700">Aman Khan</div>
+                    <div style="font-size:12px; color:#6B7280">Laptop Repair Agreement</div>
+                </div>
+            </div>
+            <div class="chat-item">
+                <img src="https://ui-avatars.com/api/?name=Neha+Verma&background=random" alt="User">
+                <div>
+                    <div style="font-weight:700">Neha Verma</div>
+                    <div style="font-size:12px; color:#6B7280">House Cleaning Gig</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="chat-main">
+        <header class="chat-header">
+            <div style="display:flex; align-items:center; gap:12px">
+                <img src="https://ui-avatars.com/api/?name=Aman+Khan&background=random" style="width:40px; height:40px; border-radius:50%">
+                <div>
+                    <div style="font-weight:800">Aman Khan</div>
+                    <div style="font-size:12px; color:#10B981">Online • Verified Expert</div>
+                </div>
+            </div>
+            <div class="agreement-panel" id="status-badge">Status: Negotiation</div>
+        </header>
+
+        <div class="messages" id="message-list">
+            <div class="msg system">AI: Secure transaction active. Do not share personal bank details.</div>
+            <div class="msg received">Hi, I saw your laptop repair gig. I can fix it today.</div>
+            <div class="msg sent">Great! What is your final quote?</div>
+            <div class="msg received">I can do it for ₹500 fixed.</div>
+        </div>
+
+        <div class="chat-input">
+            <button style="background:none; border:none; font-size:24px; cursor:pointer"><i class="ph ph-plus-circle"></i></button>
+            <input type="text" id="chat-input-field" placeholder="Type a message or negotiate...">
+            <button class="pay-btn" id="pay-btn">Pay ₹500</button>
+            <button id="send-btn" style="background:var(--primary); color:white; border:none; padding:14px; border-radius:50%; width:48px; height:48px; cursor:pointer"><i class="ph ph-paper-plane-right"></i></button>
+        </div>
+    </main>
+
+    <script>
+        const sendBtn = document.getElementById('send-btn');
+        const payBtn = document.getElementById('pay-btn');
+        const input = document.getElementById('chat-input-field');
+        const list = document.getElementById('message-list');
+        const status = document.getElementById('status-badge');
+
+        sendBtn.onclick = () => {
+            const val = input.value.trim();
+            if(!val) return;
+            appendMsg(val, 'sent');
+            input.value = '';
+
+            // AI Moderation Simulation
+            if(val.toLowerCase().includes('bank') || val.toLowerCase().includes('password')) {
+                setTimeout(() => appendMsg("AI: Suspicious content detected. Message flagged.", "system"), 500);
+            }
+        };
+
+        payBtn.onclick = () => {
+            appendMsg("Employer initiated payment of ₹500. Funds locked in Escrow.", "system");
+            status.innerText = "Status: Funds Locked";
+            payBtn.style.display = 'none';
+            
+            setTimeout(() => {
+                appendMsg("Aman Khan uploaded work proof (image).", "system");
+                const otp = prompt("Worker completed the job. Enter OTP to release funds (Hint: 1234):");
+                if(otp === '1234') {
+                    appendMsg("OTP Verified. ₹500 released to Aman Khan.", "system");
+                    status.innerText = "Status: Completed";
+                    status.style.background = '#D1FAE5';
+                    status.style.color = '#065F46';
+                }
+            }, 2000);
+        };
+
+        function appendMsg(text, type) {
+            const div = document.createElement('div');
+            div.className = `msg ${type}`;
+            div.innerText = text;
+            list.appendChild(div);
+            list.scrollTop = list.scrollHeight;
+        }
+    </script>
+</body>
+</html>

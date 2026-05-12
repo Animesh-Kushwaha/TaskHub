@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Gigs | TaskHub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body { background: #F9FAFB; }
+        .my-gigs-container { padding: 40px 10%; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+        .page-header h1 { font-size: 32px; font-weight: 800; }
+        .empty-state { text-align: center; padding: 80px; background: white; border-radius: 24px; border: 2px dashed #E5E7EB; }
+    </style>
+</head>
+<body>
+    <div class="marketplace-app">
+        <!-- Reusing Sidebar structure from index.html (Simplified) -->
+        <aside class="nav-sidebar">
+            <div class="logo-section">
+                <div class="logo-icon"><i class="ph ph-target"></i></div>
+                <div class="logo-text">TaskHub</div>
+            </div>
+            <nav class="main-nav">
+                <a href="index.html" class="nav-item"><i class="ph ph-house"></i> <span>Home</span></a>
+                <a href="my-gigs.html" class="nav-item active"><i class="ph ph-briefcase"></i> <span>My Gigs</span></a>
+                <a href="settings.html" class="nav-item"><i class="ph ph-gear"></i> <span>Settings</span></a>
+            </nav>
+        </aside>
+
+        <main class="left-section">
+            <div class="my-gigs-container">
+                <div class="page-header">
+                    <h1>My Gigs</h1>
+                    <button class="startup-btn primary" onclick="location.href='add-job.html'"><i class="ph ph-plus"></i> Post New</button>
+                </div>
+
+                <div id="my-gigs-list">
+                    <!-- Demo Item -->
+                    <div class="gig-card" style="padding: 24px;">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start">
+                            <div>
+                                <h3 style="margin-bottom:8px">iPhone Screen Repair</h3>
+                                <div style="color:var(--text-muted); font-size:14px"><i class="ph ph-clock"></i> Posted 2 days ago • ₹3,000</div>
+                            </div>
+                            <div style="background:#EEF2FF; color:#4F46E5; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:700">Active</div>
+                        </div>
+                        <div style="margin-top:20px; display:flex; gap:12px">
+                            <button style="flex:1; padding:10px; border-radius:10px; border:1px solid #E5E7EB; background:white; font-weight:700; cursor:pointer">Edit Gig</button>
+                            <button style="flex:1; padding:10px; border-radius:10px; border:none; background:#FEE2E2; color:#B91C1C; font-weight:700; cursor:pointer">Delete</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

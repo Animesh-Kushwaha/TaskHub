@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskHub Auth</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            display: flex;
+            height: 100vh;
+            background: #f3f4f6;
+        }
+
+        /* LEFT SIDE */
+        .left {
+            flex: 1;
+            color: white;
+            padding: 60px;
+            position: relative;
+            background: radial-gradient(circle at 30% 30%, #5f5cff, #1e1b9d);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-weight: 600;
+            font-size: 20px;
+            opacity: 0.9;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            margin-top: 20px;
+            font-size: 16px;
+            opacity: 0.8;
+        }
+
+        .features {
+            display: flex;
+            gap: 15px;
+        }
+
+        .feature-box {
+            padding: 12px 18px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            font-size: 14px;
+        }
+
+        /* RIGHT SIDE */
+        .right {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            width: 360px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            font-size: 22px;
+        }
+
+        .card p {
+            font-size: 14px;
+            color: gray;
+            margin-bottom: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            background: #eef1f6;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .tabs button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .tabs button.active {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            background: linear-gradient(90deg, #5f5cff, #4b48d1);
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .divider {
+            text-align: center;
+            margin: 15px 0;
+            color: gray;
+            font-size: 12px;
+        }
+
+        .google {
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* RESPONSIVE */
+        @media(max-width: 900px) {
+            body {
+                flex-direction: column;
+            }
+
+            .left {
+                height: 50vh;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LEFT -->
+    <div class="left">
+        <div class="logo">✨ TaskHub</div>
+
+        <div class="hero">
+            <h1>Hyperlocal gigs.<br>Trusted people.<br>Paid securely.</h1>
+            <p>Post a gig or earn from one in your neighbourhood.<br>
+                Built-in escrow keeps everyone safe.</p>
+        </div>
+
+        <div class="features">
+            <div class="feature-box">✔ Verified IDs</div>
+            <div class="feature-box">📍 Hyperlocal</div>
+            <div class="feature-box">⭐ Top-rated</div>
+        </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="right">
+        <div class="card">
+            <h2>Welcome to TaskHub</h2>
+            <p>Sign in or create an account to start.</p>
+
+            <div class="tabs">
+                <button id="loginTab" class="active">Sign in</button>
+                <button id="signupTab">Create account</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm">
+                <div class="input-group">
+                    <input type="email" id="loginEmail" placeholder="Email" required>
+                </div>
+
+                <div class="input-group">
+                    <input type="password" id="loginPassword" placeholder="Password" required>
+                </div>
+
+                <button type="submit" class="btn">Sign in</button>
+            </form>
+
+            <!-- Signup Form (hidden by default) -->
+            <form id="signupForm" class="hidden">
+                <div class="input-group">
+                    <input type="text" id="signupName" placeholder="Your name" required>
+                </div>
+
+                <div class="input-group">
+                    <input type="email" id="signupEmail" placeholder="Email" required>
+                </div>
+
+                <div class="input-group">
+                    <input type="password" id="signupPassword" placeholder="Password" required>
+                </div>
+
+                <button type="submit" class="btn">Create account</button>
+            </form>
+
+            <div class="divider">OR</div>
+            <a href="/auth/google" class="google" style="display: block; text-decoration: none; color: inherit;">
+                Continue with Google
+            </a>
+
+            <p id="message" style="text-align: center; margin-top: 10px; font-size: 14px;"></p>
+        </div>
+    </div>
+
+    <script>
+        const loginTab = document.getElementById("loginTab");
+        const signupTab = document.getElementById("signupTab");
+        const loginForm = document.getElementById("loginForm");
+        const signupForm = document.getElementById("signupForm");
+        const messageEl = document.getElementById("message");
+
+        loginTab.onclick = () => {
+            loginTab.classList.add("active");
+            signupTab.classList.remove("active");
+            loginForm.classList.remove("hidden");
+            signupForm.classList.add("hidden");
+        };
+
+        signupTab.onclick = () => {
+            signupTab.classList.add("active");
+            loginTab.classList.remove("active");
+            loginForm.classList.add("hidden");
+            signupForm.classList.remove("hidden");
+        };
+
+        // Login Handler
+        loginForm.onsubmit = async (e) => {
+            e.preventDefault();
+            const email = document.getElementById("loginEmail").value;
+            const password = document.getElementById("loginPassword").value;
+
+            try {
+                const res = await fetch("/api/auth/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    localStorage.setItem("taskhub_user", JSON.stringify(data.user));
+                    messageEl.style.color = "green";
+                    messageEl.innerText = "Login successful! Redirecting...";
+                    setTimeout(() => window.location.href = "/my-account.html", 1000);
+                } else {
+                    messageEl.style.color = "red";
+                    messageEl.innerText = data.message || "Login failed";
+                }
+            } catch (err) {
+                messageEl.style.color = "red";
+                messageEl.innerText = "Connection error. Try again.";
+            }
+        };
+
+        // Signup Handler
+        signupForm.onsubmit = async (e) => {
+            e.preventDefault();
+            const name = document.getElementById("signupName").value;
+            const email = document.getElementById("signupEmail").value;
+            const password = document.getElementById("signupPassword").value;
+
+            try {
+                const res = await fetch("/api/auth/signup", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name, email, password })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    messageEl.style.color = "green";
+                    messageEl.innerText = "Account created! Redirecting to login...";
+                    setTimeout(() => {
+                        loginTab.click();
+                        document.getElementById("loginEmail").value = email;
+                    }, 1500);
+                } else {
+                    messageEl.style.color = "red";
+                    messageEl.innerText = data.message || "Signup failed";
+                }
+            } catch (err) {
+                messageEl.style.color = "red";
+                messageEl.innerText = "Connection error. Try again.";
+            }
+        };
+
+        // Check for existing session
+        window.onload = () => {
+            const user = localStorage.getItem("taskhub_user");
+            if (user) {
+                window.location.href = "/my-account.html";
+            }
+
+            // Check for welcome message from Google OAuth
+            const params = new URLSearchParams(window.location.search);
+            if (params.get("welcome") === "google") {
+                messageEl.style.color = "green";
+                messageEl.innerText = "Welcome! Your Google account is connected.";
+            }
+            if (params.get("error") === "auth") {
+                messageEl.style.color = "red";
+                messageEl.innerText = "Google authentication failed. Try again.";
+            }
+        };
+    </script>
